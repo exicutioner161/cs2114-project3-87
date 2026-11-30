@@ -178,11 +178,16 @@ public class OfficeHoursController {
             view.showMessage("Access denied.");
             return;
         }
-        int action = getInstructorInput();
-        if (action == 5) {
-            return;
+        
+        while (true) {
+            int action = getInstructorInput();
+            if (action == 5 || action == -1) {
+                return;
+            }
+            executeInstructorAction(action);
+        
         }
-        executeInstructorAction(action);
+        
     }
 
     private int getInstructorInput() {
