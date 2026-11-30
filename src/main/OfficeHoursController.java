@@ -43,7 +43,7 @@ public class OfficeHoursController {
                 return;
             }
             if (!handleMainChoice(choice)) {
-                invalidInputMessage();
+                invalidInputMessage(5);
             }
         }
     }
@@ -115,7 +115,8 @@ public class OfficeHoursController {
             } catch (NumberFormatException error) {
                 // The same message applies to non-numeric and out-of-range input.
             }
-            view.showMessage("Invalid help type.");
+            view.showMessage("Invalid help type. Enter a number from 1 to "
+                    + types.length + ".");
         }
     }
 
@@ -207,7 +208,7 @@ public class OfficeHoursController {
                 int action = Integer.parseInt(choice.trim());
                 return action;
             } catch (NumberFormatException error) {
-                invalidInputMessage();
+                invalidInputMessage(5);
             }
         }
     }
@@ -219,7 +220,7 @@ public class OfficeHoursController {
                 case 2 -> view.showMessage(format(session.completeCurrent()));
                 case 3 -> showLine();
                 case 4 -> view.showMessage(format(session.requeueCurrent()));
-                default -> invalidInputMessage();
+                default -> invalidInputMessage(5);
             }
         } catch (IllegalStateException error) {
             view.showMessage(error.getMessage());
@@ -242,7 +243,8 @@ public class OfficeHoursController {
         return "Ticket " + request.getTicket() + ": " + request.getName();
     }
 
-    private void invalidInputMessage() {
-        view.showMessage("Invalid input! Try again.");
+    private void invalidInputMessage(int max) {
+        view.showMessage("Invalid input! Try again. Enter a number from 1 to "
+                + max + ".");
     }
 }

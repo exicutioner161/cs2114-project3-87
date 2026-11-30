@@ -512,4 +512,29 @@ public class OfficeHoursControllerTest {
         assertEquals(ticket, session.getWaitingStudents()[0].getTicket());
         assertNull(session.getCurrentStudent());
     }
+
+    /** Main menu errors tell the user which choices are valid. */
+    @Test
+    public void invalidMainChoiceShowsValidRange() {
+        OfficeHoursSession session = new OfficeHoursSession("42");
+        String output = runInput(session, "abc\n5\n");
+        assertTrue(output.contains("Enter a number from 1 to 5."));
+    }
+
+    /** Help type errors tell the user which choices are valid. */
+    @Test
+    public void invalidHelpTypeShowsValidRange() {
+        OfficeHoursSession session = new OfficeHoursSession("42");
+        String output = runInput(session, "1\nAna\n9\n1\n5\n");
+        assertTrue(output.contains("Enter a number from 1 to 4."));
+        assertEquals(1, session.getWaitingStudents().length);
+    }
+
+    /** Instructor menu errors tell the user which choices are valid. */
+    @Test
+    public void invalidInstructorChoiceShowsValidRange() {
+        OfficeHoursSession session = new OfficeHoursSession("42");
+        String output = runInput(session, "4\n42\n7\n5\n5\n");
+        assertTrue(output.contains("Enter a number from 1 to 5."));
+    }
 }
