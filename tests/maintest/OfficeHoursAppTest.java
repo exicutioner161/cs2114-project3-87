@@ -18,9 +18,9 @@ import main.OfficeHoursApp;
 
 // -------------------------------------------------------------------------
 /**
- * Tests the startup PIN prompt in OfficeHoursApp. Each test feeds fixed
- * input through ConsoleView's test constructor and checks the output, so
- * no keyboard is needed.
+ * Tests startup PIN setup and role-menu startup in OfficeHoursApp. Each
+ * test feeds fixed input through ConsoleView's test constructor and checks
+ * the output, so no keyboard is needed.
  *
  * @author Rahul Rajendran
  * @version Nov 16, 2026
@@ -49,6 +49,7 @@ public class OfficeHoursAppTest {
             OfficeHoursApp.main(new String[0]);
 
             assertTrue(output.toString().contains("PIN set. Office hours are open."));
+            assertTrue(output.toString().contains("1. Student\n2. Instructor\n3. Quit"));
             assertTrue(output.toString().contains("3. Quit"));
         }
         finally {
@@ -80,7 +81,7 @@ public class OfficeHoursAppTest {
     }
 
     /**
-     * A valid PIN opens the session and shows the main menu.
+     * A valid PIN opens the session and immediately shows the role menu.
      */
     @Test
     public void validPinOpensSession() {
@@ -88,7 +89,10 @@ public class OfficeHoursAppTest {
 
         assertEquals(1, count(out, OfficeHoursApp.PIN_PROMPT));
         assertTrue(out.contains("PIN set. Office hours are open."));
-        assertTrue(out.contains("3. Quit"));
+        String roleMenu = "1. Student\n2. Instructor\n3. Quit";
+        assertTrue(out.contains(roleMenu));
+        assertTrue(out.indexOf("PIN set. Office hours are open.")
+            < out.indexOf(roleMenu));
     }
 
     /**

@@ -14,6 +14,8 @@ public class OfficeHoursController {
     private static final String MENU = "1. Student\n2. Instructor\n3. Quit";
     private static final String STUDENT_MENU = "1. Join the line\n"
             + "2. Check position\n3. Cancel request\n4. Back";
+    private static final String INSTRUCTOR_MENU = "1. Call next\n"
+            + "2. Complete current\n3. Show line\n4. Requeue current\n5. Back";
     private final OfficeHoursSession session;
     private final ConsoleView view;
 
@@ -45,6 +47,7 @@ public class OfficeHoursController {
         }
     }
 
+    // Routes a valid role choice and reports session argument errors.
     private boolean handleMainChoice(String rawChoice) {
         int choice;
         try {
@@ -67,6 +70,7 @@ public class OfficeHoursController {
         }
     }
 
+    // Handles student actions until Back or end of input.
     private void studentMenu() {
         while (true) {
             view.showMenu(STUDENT_MENU);
@@ -86,11 +90,13 @@ public class OfficeHoursController {
         }
     }
 
+    // Displays the estimated wait for a waiting ticket.
     private void showWaitTime(int ticket) {
         view.showMessage("Estimated wait: "
                 + session.getEstimatedWaitTime(ticket) + " minutes (waiting line only).");
     }
 
+    // Collects student details and adds the request to the line.
     private void join() {
         String name;
         while (true) {
@@ -116,6 +122,7 @@ public class OfficeHoursController {
         }
     }
 
+    // Reads a valid help type, or returns null when input ends.
     private HelpType readHelpType() {
         HelpType[] types = HelpType.values();
         while (true) {
@@ -140,6 +147,7 @@ public class OfficeHoursController {
         }
     }
 
+    // Looks up a waiting ticket and displays its position and wait.
     private void showPosition() {
         while (true) {
             Integer ticket = readTicket();
@@ -157,6 +165,7 @@ public class OfficeHoursController {
         }
     }
 
+    // Cancels the selected waiting request.
     private void cancel() {
         while (true) {
             Integer ticket = readTicket();
@@ -173,6 +182,7 @@ public class OfficeHoursController {
         }
     }
 
+    // Reads a positive ticket number, or returns null at end of input.
     private Integer readTicket() {
         while (true) {
             String raw = view.readLine("Ticket: ");
@@ -191,6 +201,7 @@ public class OfficeHoursController {
         }
     }
 
+    // Authenticates the instructor and handles actions until Back or EOF.
     private void instructorMenu() {
         String attempt = view.readLine("PIN: ");
         if (attempt == null) {
@@ -212,16 +223,11 @@ public class OfficeHoursController {
         
     }
 
+    // Prompts for and validates an instructor-menu action.
     private int getInstructorInput() {
         while (true) {
-            String choice = view.readLine("""
-                    1. Call next
-                    2. Complete current
-                    3. Show line
-                    4. Requeue current
-                    5. Back
-                    ------------------
-                    """);
+            view.showMenu(INSTRUCTOR_MENU);
+            String choice = view.readLine("Choice: ");
             if (choice == null) {
                 return -1;
             }
@@ -237,6 +243,7 @@ public class OfficeHoursController {
         }
     }
 
+    // Runs the selected instructor action and reports model errors.
     private void executeInstructorAction(int action) {
         try {
             if (action == 1) {
@@ -255,6 +262,7 @@ public class OfficeHoursController {
         }
     }
 
+    // Displays the waiting students in line order.
     private void showLine() {
         StudentRequest[] waiting = session.getWaitingStudents();
         if (waiting.length == 0) {
@@ -267,10 +275,12 @@ public class OfficeHoursController {
         }
     }
 
+    // Formats a student request for display.
     private String format(StudentRequest request) {
         return "Ticket " + request.getTicket() + ": " + request.getName();
     }
 
+    // Shows the valid numeric range for a menu choice.
     private void invalidInputMessage(int max) {
         view.showMessage("Invalid input! Try again. Enter a number from 1 to "
                 + max + ".");

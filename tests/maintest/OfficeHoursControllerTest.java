@@ -732,6 +732,20 @@ public class OfficeHoursControllerTest {
         assertTrue(session.isLineEmpty());
     }
 
+    /** Each role menu presents the requested actions and back choices. */
+    @Test
+    public void roleMenusShowAllRequestedChoices() {
+        String output = runInput(new OfficeHoursSession("42"),
+            "1\n4\n2\n42\n5\n3\n");
+
+        assertTrue(output.contains("1. Student\n2. Instructor\n3. Quit"));
+        assertTrue(output.contains("1. Join the line\n"
+            + "2. Check position\n3. Cancel request\n4. Back"));
+        assertTrue(output.contains("1. Call next\n2. Complete current\n"
+            + "3. Show line\n4. Requeue current\n5. Back"));
+        assertTrue(output.contains("Choice: "));
+    }
+
     /** A bad student choice stays in the student menu and can recover. */
     @Test
     public void invalidStudentChoicesAllowJoin() {
