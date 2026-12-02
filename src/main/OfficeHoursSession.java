@@ -66,6 +66,28 @@ public class OfficeHoursSession {
     }
 
     /**
+     * Adds the default help minutes of waiting students ahead of this ticket.
+     * Cancelled requests and the student currently being helped are excluded.
+     * This estimate does not change the line.
+     *
+     * @param ticket a waiting ticket
+     * @return estimated minutes ahead in the waiting line
+     * @throws IllegalArgumentException if the ticket is not waiting
+     */
+    public int getEstimatedWaitTime(int ticket) {
+        int minutes = 0;
+        for (StudentRequest request : requests()) {
+            if (request.getStatus() == StudentStatus.WAITING) {
+                if (request.getTicket() == ticket) {
+                    return minutes;
+                }
+                minutes += request.getHelpType().getMinutes();
+            }
+        }
+        throw new IllegalArgumentException("Ticket is not waiting.");
+    }
+
+    /**
      * Cancels a waiting request without removing its queue entry.
      * 
      * @param ticket ticket to cancel

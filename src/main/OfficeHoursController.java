@@ -11,12 +11,9 @@ import student.StudentRequest;
  * @version Nov 11, 2026
  */
 public class OfficeHoursController {
-    private static final String MENU = """
-            1. Join the line
-            2. Check position
-            3. Cancel request
-            4. Instructor menu
-            5. Quit""";
+    private static final String MENU = "1. Student\n2. Instructor\n3. Quit";
+    private static final String STUDENT_MENU = "1. Join the line\n"
+            + "2. Check position\n3. Cancel request\n4. Back";
     private final OfficeHoursSession session;
     private final ConsoleView view;
 
@@ -39,11 +36,11 @@ public class OfficeHoursController {
         while (true) {
             view.showMenu(MENU);
             String choice = view.readLine("Choice: ");
-            if (choice == null || "5".equals(choice.trim())) {
+            if (choice == null || "3".equals(choice.trim())) {
                 return;
             }
             if (!handleMainChoice(choice)) {
-                invalidInputMessage(5);
+                invalidInputMessage(3);
             }
         }
     }
@@ -56,20 +53,42 @@ public class OfficeHoursController {
             return false;
         }
         try {
-            switch (choice) {
-                case 1 -> join();
-                case 2 -> showPosition();
-                case 3 -> cancel();
-                case 4 -> instructorMenu();
-                default -> {
-                    return false;
-                }
+            if (choice == 1) {
+                studentMenu();
+            } else if (choice == 2) {
+                instructorMenu();
+            } else {
+                return false;
             }
             return true;
         } catch (IllegalArgumentException error) {
             view.showMessage(error.getMessage());
             return true;
         }
+    }
+
+    private void studentMenu() {
+        while (true) {
+            view.showMenu(STUDENT_MENU);
+            String choice = view.readLine("Choice: ");
+            if (choice == null || "4".equals(choice.trim())) {
+                return;
+            }
+            if ("1".equals(choice.trim())) {
+                join();
+            } else if ("2".equals(choice.trim())) {
+                showPosition();
+            } else if ("3".equals(choice.trim())) {
+                cancel();
+            } else {
+                invalidInputMessage(4);
+            }
+        }
+    }
+
+    private void showWaitTime(int ticket) {
+        view.showMessage("Estimated wait: "
+                + session.getEstimatedWaitTime(ticket) + " minutes (waiting line only).");
     }
 
     private void join() {
@@ -91,6 +110,7 @@ public class OfficeHoursController {
         try {
             int ticket = session.joinLine(name, type);
             view.showMessage("Your ticket is " + ticket + ".");
+            showWaitTime(ticket);
         } catch (IllegalArgumentException error) {
             view.showMessage(error.getMessage());
         }
@@ -129,6 +149,7 @@ public class OfficeHoursController {
             try {
                 view.showPosition("Your position is "
                         + session.getPosition(ticket) + ".");
+                showWaitTime(ticket);
                 return;
             } catch (IllegalArgumentException error) {
                 view.showMessage(error.getMessage() + " Enter a waiting ticket.");
@@ -206,7 +227,10 @@ public class OfficeHoursController {
             }
             try {
                 int action = Integer.parseInt(choice.trim());
-                return action;
+                if (action >= 1 && action <= 5) {
+                    return action;
+                }
+                invalidInputMessage(5);
             } catch (NumberFormatException error) {
                 invalidInputMessage(5);
             }
@@ -215,12 +239,16 @@ public class OfficeHoursController {
 
     private void executeInstructorAction(int action) {
         try {
-            switch (action) {
-                case 1 -> view.showMessage(format(session.callNext()));
-                case 2 -> view.showMessage(format(session.completeCurrent()));
-                case 3 -> showLine();
-                case 4 -> view.showMessage(format(session.requeueCurrent()));
-                default -> invalidInputMessage(5);
+            if (action == 1) {
+                view.showMessage(format(session.callNext()));
+            } else if (action == 2) {
+                view.showMessage(format(session.completeCurrent()));
+            } else if (action == 3) {
+                showLine();
+            } else if (action == 4) {
+                view.showMessage(format(session.requeueCurrent()));
+            } else {
+                invalidInputMessage(5);
             }
         } catch (IllegalStateException error) {
             view.showMessage(error.getMessage());

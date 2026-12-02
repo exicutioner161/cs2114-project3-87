@@ -259,4 +259,93 @@ public class OfficeHoursSessionTest {
         session.cancel(first);
         assertEquals("Blair", session.callNext().getName());
     }
+
+    @Test
+    public void waitTimeSumsOnlyStudentsAheadWithoutChangingOrder() {
+        OfficeHoursSession session = new OfficeHoursSession("42");
+        int a = session.joinLine("Ana", HelpType.DEBUGGING);
+        int b = session.joinLine("Ben", HelpType.CONCEPT);
+        int c = session.joinLine("Cam", HelpType.SETUP);
+        int d = session.joinLine("Dan", HelpType.OTHER);
+        int e = session.joinLine("Eve", HelpType.CONCEPT);
+        assertEquals(0, session.getEstimatedWaitTime(a));
+        assertEquals(10, session.getEstimatedWaitTime(b));
+        assertEquals(15, session.getEstimatedWaitTime(c));
+        assertEquals(23, session.getEstimatedWaitTime(d));
+        assertEquals(30, session.getEstimatedWaitTime(e));
+        assertEquals(30, session.getEstimatedWaitTime(e));
+        assertEquals(5, session.getWaitingStudents().length);
+        assertEquals(a, session.callNext().getTicket());
+    }
+
+    @Test
+    public void waitTimeSkipsCancelledRequestsAtFrontAndMiddle() {
+        OfficeHoursSession session = new OfficeHoursSession("42");
+        int a = session.joinLine("Ana", HelpType.DEBUGGING);
+        session.joinLine("Ben", HelpType.CONCEPT);
+        int c = session.joinLine("Cam", HelpType.SETUP);
+        int d = session.joinLine("Dan", HelpType.OTHER);
+        session.cancel(a);
+        session.cancel(c);
+        assertEquals(5, session.getEstimatedWaitTime(d));
+        assertEquals(2, session.getWaitingStudents().length);
+    }
+
+    @Test
+    public void waitTimeExcludesCurrentStudentAndUpdatesAfterRequeue() {
+        OfficeHoursSession session = new OfficeHoursSession("42");
+        int a = session.joinLine("Ana", HelpType.DEBUGGING);
+        int b = session.joinLine("Ben", HelpType.CONCEPT);
+        int c = session.joinLine("Cam", HelpType.SETUP);
+        session.callNext();
+        assertEquals(0, session.getEstimatedWaitTime(b));
+        assertEquals(5, session.getEstimatedWaitTime(c));
+        session.requeueCurrent();
+        assertEquals(13, session.getEstimatedWaitTime(a));
+        session.callNext();
+        session.completeCurrent();
+        assertEquals(8, session.getEstimatedWaitTime(a));
+    }
+
+    @Test
+    public void waitTimeRejectsEmptyUnknownAndNonpositiveTickets() {
+        OfficeHoursSession session = new OfficeHoursSession("42");
+        assertThrows(IllegalArgumentException.class, () -> session.getEstimatedWaitTime(1));
+        session.joinLine("Ana", HelpType.CONCEPT);
+        assertThrows(IllegalArgumentException.class, () -> session.getEstimatedWaitTime(999));
+        assertThrows(IllegalArgumentException.class, () -> session.getEstimatedWaitTime(0));
+        assertThrows(IllegalArgumentException.class, () -> session.getEstimatedWaitTime(-1));
+        assertEquals(1, session.getWaitingStudents().length);
+    }
+
+    @Test
+    public void waitTimeRejectsCancelledCurrentAndServedTickets() {
+        OfficeHoursSession session = new OfficeHoursSession("42");
+        int a = session.joinLine("Ana", HelpType.CONCEPT);
+        int b = session.joinLine("Ben", HelpType.OTHER);
+        session.cancel(a);
+        assertThrows(IllegalArgumentException.class, () -> session.getEstimatedWaitTime(a));
+        session.callNext();
+        assertThrows(IllegalArgumentException.class, () -> session.getEstimatedWaitTime(b));
+        session.completeCurrent();
+        assertThrows(IllegalArgumentException.class, () -> session.getEstimatedWaitTime(b));
+        assertTrue(session.isLineEmpty());
+    }
+
+    @Test
+    public void singleStudentRequeueKeepsSameRequestAndZeroWait() {
+        OfficeHoursSession session = new OfficeHoursSession("42");
+        int ticket = session.joinLine("Ana", HelpType.CONCEPT);
+        StudentRequest request = session.callNext();
+        assertSame(request, session.requeueCurrent());
+        assertNull(session.getCurrentStudent());
+        assertSame(request, session.getWaitingStudents()[0]);
+        assertEquals(StudentStatus.WAITING, request.getStatus());
+        assertEquals(0, session.getEstimatedWaitTime(ticket));
+        assertThrows(IllegalStateException.class, () -> session.requeueCurrent());
+        assertEquals(1, session.getWaitingStudents().length);
+        assertSame(request, session.callNext());
+        assertSame(request, session.completeCurrent());
+        assertEquals(StudentStatus.SERVED, request.getStatus());
+    }
 }

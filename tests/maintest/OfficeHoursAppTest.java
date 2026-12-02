@@ -43,13 +43,13 @@ public class OfficeHoursAppTest {
         PrintStream originalOutput = System.out;
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         try {
-            System.setIn(new ByteArrayInputStream("9876\n5\n".getBytes()));
+            System.setIn(new ByteArrayInputStream("9876\n3\n".getBytes()));
             System.setOut(new PrintStream(output));
 
             OfficeHoursApp.main(new String[0]);
 
             assertTrue(output.toString().contains("PIN set. Office hours are open."));
-            assertTrue(output.toString().contains("5. Quit"));
+            assertTrue(output.toString().contains("3. Quit"));
         }
         finally {
             System.setIn(originalInput);
@@ -84,11 +84,11 @@ public class OfficeHoursAppTest {
      */
     @Test
     public void validPinOpensSession() {
-        String out = run("9876\n5\n");
+        String out = run("9876\n3\n");
 
         assertEquals(1, count(out, OfficeHoursApp.PIN_PROMPT));
         assertTrue(out.contains("PIN set. Office hours are open."));
-        assertTrue(out.contains("5. Quit"));
+        assertTrue(out.contains("3. Quit"));
     }
 
     /**
@@ -97,7 +97,7 @@ public class OfficeHoursAppTest {
     @Test
     public void startupPinUnlocksInstructorMenu() {
         // set PIN, open instructor menu, enter PIN, show line, quit
-        String out = run("9876\n4\n9876\n3\n5\n");
+        String out = run("9876\n2\n9876\n3\n5\n3\n");
 
         assertFalse(out.contains("Access denied."));
         assertTrue(out.contains("The line is empty."));
@@ -108,7 +108,7 @@ public class OfficeHoursAppTest {
      */
     @Test
     public void oldDefaultPinIsRejected() {
-        String out = run("9876\n4\n1234\n5\n");
+        String out = run("9876\n2\n1234\n3\n");
 
         assertTrue(out.contains("Access denied."));
     }
@@ -118,7 +118,7 @@ public class OfficeHoursAppTest {
      */
     @Test
     public void pinIsTrimmed() {
-        String out = run("  9876  \n4\n9876\n3\n5\n");
+        String out = run("  9876  \n2\n9876\n3\n5\n3\n");
 
         assertFalse(out.contains("Access denied."));
         assertTrue(out.contains("The line is empty."));
@@ -129,11 +129,11 @@ public class OfficeHoursAppTest {
      */
     @Test
     public void emptyPinReprompts() {
-        String out = run("\n9876\n5\n");
+        String out = run("\n9876\n3\n");
 
         assertEquals(1, count(out, OfficeHoursApp.BLANK_PIN_MESSAGE));
         assertEquals(2, count(out, OfficeHoursApp.PIN_PROMPT));
-        assertTrue(out.contains("5. Quit"));
+        assertTrue(out.contains("3. Quit"));
     }
 
     /**
@@ -141,7 +141,7 @@ public class OfficeHoursAppTest {
      */
     @Test
     public void spacesOnlyPinRepromptsEachTime() {
-        String out = run("   \n\t\n9876\n5\n");
+        String out = run("   \n\t\n9876\n3\n");
 
         assertEquals(2, count(out, OfficeHoursApp.BLANK_PIN_MESSAGE));
         assertEquals(3, count(out, OfficeHoursApp.PIN_PROMPT));
@@ -156,7 +156,7 @@ public class OfficeHoursAppTest {
         String out = run("");
 
         assertTrue(out.contains(OfficeHoursApp.PIN_PROMPT));
-        assertFalse(out.contains("5. Quit"));
+        assertFalse(out.contains("3. Quit"));
     }
 
     /**
@@ -167,7 +167,7 @@ public class OfficeHoursAppTest {
         String out = run("\n");
 
         assertTrue(out.contains(OfficeHoursApp.BLANK_PIN_MESSAGE));
-        assertFalse(out.contains("5. Quit"));
+        assertFalse(out.contains("3. Quit"));
     }
 
     /**
