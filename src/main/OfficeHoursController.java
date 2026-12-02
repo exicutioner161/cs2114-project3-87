@@ -14,6 +14,8 @@ public class OfficeHoursController {
     private static final String MENU = "1. Student\n2. Instructor\n3. Quit";
     private static final String STUDENT_MENU = "1. Join the line\n"
             + "2. Check position\n3. Cancel request\n4. Back";
+    private static final String INSTRUCTOR_MENU = "1. Call next\n"
+            + "2. Complete current\n3. Show line\n4. Requeue current\n5. Back";
     private final OfficeHoursSession session;
     private final ConsoleView view;
 
@@ -214,14 +216,8 @@ public class OfficeHoursController {
 
     private int getInstructorInput() {
         while (true) {
-            String choice = view.readLine("""
-                    1. Call next
-                    2. Complete current
-                    3. Show line
-                    4. Requeue current
-                    5. Back
-                    ------------------
-                    """);
+            view.showMenu(INSTRUCTOR_MENU);
+            String choice = view.readLine("Choice: ");
             if (choice == null) {
                 return -1;
             }
