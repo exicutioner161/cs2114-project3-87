@@ -261,7 +261,6 @@ public class OfficeHoursSessionTest {
     }
 
     @Test
-<<<<<<< Updated upstream
     public void waitTimeSumsOnlyStudentsAheadWithoutChangingOrder() {
         OfficeHoursSession session = new OfficeHoursSession("42");
         int a = session.joinLine("Ana", HelpType.DEBUGGING);
@@ -349,12 +348,13 @@ public class OfficeHoursSessionTest {
         assertSame(request, session.completeCurrent());
         assertEquals(StudentStatus.SERVED, request.getStatus());
     }
-=======
+
+    @Test
 public void estimateWaitMinutesIsZeroForFirstInLine() {
     OfficeHoursSession session = new OfficeHoursSession("42");
     int first = session.joinLine("Alex", HelpType.CONCEPT);
 
-    assertEquals(0, session.estimateWaitMinutes(first));
+    assertEquals(0, session.getEstimatedWaitTime(first));
 }
 
 @Test
@@ -366,7 +366,7 @@ public void estimateWaitMinutesSumsMinutesOfStudentsAhead() {
 
     int expected = HelpType.CONCEPT.getMinutes()
         + HelpType.DEBUGGING.getMinutes();
-    assertEquals(expected, session.estimateWaitMinutes(third));
+    assertEquals(expected, session.getEstimatedWaitTime(third));
 }
 
 @Test
@@ -376,7 +376,7 @@ public void estimateWaitMinutesDoesNotCountOwnType() {
     int second = session.joinLine("Blair", HelpType.DEBUGGING);
 
     assertEquals(HelpType.CONCEPT.getMinutes(),
-        session.estimateWaitMinutes(second));
+        session.getEstimatedWaitTime(second));
 }
 
 @Test
@@ -388,7 +388,7 @@ public void estimateWaitMinutesSkipsCancelledStudents() {
     session.cancel(cancelled);
 
     assertEquals(HelpType.CONCEPT.getMinutes(),
-        session.estimateWaitMinutes(third));
+        session.getEstimatedWaitTime(third));
 }
 
 @Test
@@ -398,7 +398,7 @@ public void estimateWaitMinutesDropsAfterCallNext() {
     int second = session.joinLine("Blair", HelpType.DEBUGGING);
     session.callNext();
 
-    assertEquals(0, session.estimateWaitMinutes(second));
+    assertEquals(0, session.getEstimatedWaitTime(second));
 }
 
 @Test
@@ -409,9 +409,9 @@ public void estimateWaitMinutesCountsRequeuedStudentAtBack() {
     session.callNext();
     session.requeueCurrent();
 
-    assertEquals(0, session.estimateWaitMinutes(second));
+    assertEquals(0, session.getEstimatedWaitTime(second));
     assertEquals(HelpType.DEBUGGING.getMinutes(),
-        session.estimateWaitMinutes(first));
+        session.getEstimatedWaitTime(first));
 }
 
 @Test
@@ -423,13 +423,12 @@ public void estimateWaitMinutesRejectsUnknownCancelledOrCurrentTickets() {
     session.callNext();
 
     assertThrows(IllegalArgumentException.class,
-        () -> session.estimateWaitMinutes(cancelled));
+        () -> session.getEstimatedWaitTime(cancelled));
     assertThrows(IllegalArgumentException.class,
-        () -> session.estimateWaitMinutes(current));
+        () -> session.getEstimatedWaitTime(current));
     assertThrows(IllegalArgumentException.class,
-        () -> session.estimateWaitMinutes(999));
+        () -> session.getEstimatedWaitTime(999));
     assertThrows(IllegalArgumentException.class,
-        () -> session.estimateWaitMinutes(-1));
+        () -> session.getEstimatedWaitTime(-1));
 }
->>>>>>> Stashed changes
 }
