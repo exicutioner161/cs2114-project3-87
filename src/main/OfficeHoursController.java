@@ -211,16 +211,13 @@ public class OfficeHoursController {
             view.showMessage("Access denied.");
             return;
         }
-        
         while (true) {
             int action = getInstructorInput();
             if (action == 5 || action == -1) {
                 return;
             }
             executeInstructorAction(action);
-        
         }
-        
     }
 
     // Prompts for and validates an instructor-menu action.
@@ -236,26 +233,22 @@ public class OfficeHoursController {
                 if (action >= 1 && action <= 5) {
                     return action;
                 }
-                invalidInputMessage(5);
             } catch (NumberFormatException error) {
-                invalidInputMessage(5);
+                // The same message applies to invalid inputs and out-of-range inputs
             }
+            invalidInputMessage(5);
         }
     }
 
     // Runs the selected instructor action and reports model errors.
     private void executeInstructorAction(int action) {
         try {
-            if (action == 1) {
-                view.showMessage(format(session.callNext()));
-            } else if (action == 2) {
-                view.showMessage(format(session.completeCurrent()));
-            } else if (action == 3) {
-                showLine();
-            } else if (action == 4) {
-                view.showMessage(format(session.requeueCurrent()));
-            } else {
-                invalidInputMessage(5);
+            switch (action) {
+                case 1 -> view.showMessage(format(session.callNext()));
+                case 2 -> view.showMessage(format(session.completeCurrent()));
+                case 3 -> showLine();
+                case 4 -> view.showMessage(format(session.requeueCurrent()));
+                default -> invalidInputMessage(5);
             }
         } catch (IllegalStateException error) {
             view.showMessage(error.getMessage());
