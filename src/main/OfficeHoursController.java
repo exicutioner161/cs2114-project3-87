@@ -211,16 +211,13 @@ public class OfficeHoursController {
             view.showMessage("Access denied.");
             return;
         }
-
         while (true) {
             int action = getInstructorInput();
             if (action == 5 || action == -1) {
                 return;
             }
             executeInstructorAction(action);
-
         }
-
     }
 
     // Prompts for and validates an instructor-menu action.
@@ -236,10 +233,10 @@ public class OfficeHoursController {
                 if (action >= 1 && action <= 5) {
                     return action;
                 }
-                invalidInputMessage(5);
             } catch (NumberFormatException error) {
-                invalidInputMessage(5);
+                // The same message applies to invalid inputs and out-of-range inputs
             }
+            invalidInputMessage(5);
         }
     }
 
