@@ -132,7 +132,7 @@ One row per class and test file, covering the whole project. **D5** marks work d
 
 **Rahul Rajendran:**
 I used Claude to check the repo against the D5 rubric, which found some errors that had been pushed once the team started to work on D5,
-such as the instructor menu broken loop, and it's tests. I then had Claude idenitfy the issue which I fixed by hand. Claude also guided me
+such as the instructor menu broken loop, and its tests. I then had Claude identify the issue which I fixed by hand. Claude also guided me
 on how to make the error messages more specific. I then had Claude draft a finalized readme with placeholders for the team to fill out. As 
 well as solve merge conflicts.
 
