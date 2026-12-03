@@ -120,7 +120,7 @@ One row per class and test file, covering the whole project. **D5** marks work d
 | src/main/ConsoleViewDemo.java | Zhaojin Gao requested the view-only Codex demo and reviewed it. |
 | tests/projectutilstest/LinkedQueueTest.java | Rahul Rajendran wrote the queue tests and expanded them in D4 (Claude-assisted). Brian Tran converted them to JUnit 5. |
 | tests/maintest/OfficeHoursSessionTest.java | Rahul Rajendran fixed enum names in D3. Brian Tran expanded the model tests, including requeue (Copilot-assisted). **D5:** Zhaojin Gao requested six Codex tests for wait estimates and single-student requeue. Zayd Pathan added seven wait-time tests *[Zayd: how GenAI was used]*. Rahul Rajendran resolved the merge conflict between the two sets and matched Zayd's tests to `getEstimatedWaitTime()` (Claude-assisted). |
-| tests/maintest/OfficeHoursControllerTest.java | Brian Tran wrote the original tests (AI-assisted). Zhaojin Gao requested and reviewed the D4 Codex additions. **D5:** Rahul Rajendran added three valid-range message tests (Claude-assisted). Zhaojin Gao requested Codex to restore ten D4 tests, migrate inputs to the role menu, and add nine controller tests, and reviewed them. Brian Tran added role-menu tests *[Brian: how GenAI was used]*. |
+| tests/maintest/OfficeHoursControllerTest.java | Brian Tran wrote the original tests (AI-assisted). Zhaojin Gao requested and reviewed the D4 Codex additions. **D5:** Rahul Rajendran added three valid-range message tests (Claude-assisted). Zhaojin Gao requested Codex to restore ten D4 tests, migrate inputs to the role menu, and add nine controller tests, and reviewed them. Brian Tran added role-menu tests and reviewed with Copilot. |
 | tests/maintest/OfficeHoursAppTest.java | Rahul Rajendran wrote the startup PIN tests (Claude-assisted). Brian Tran added two tests (Copilot-assisted). **D5:** Zhaojin Gao requested Codex updates for the role-menu input. Brian Tran updated the tests for the role choice menu and used Copilot to review it. |
 | tests/maintest/ConsoleViewTest.java | Zhaojin Gao requested the Codex tests and ran them after the merge. |
 | tests/maintest/ConsoleViewDemoTest.java | Zhaojin Gao requested the Codex tests and ran them after the merge. |
@@ -137,7 +137,7 @@ on how to make the error messages more specific. I then had Claude draft a final
 well as solve merge conflicts.
 
 **Brian Tran:**
-*[Brian: how you used GenAI since D4, what you kept or changed, and how you checked it]*
+I used Copilot write the new menu and tests, and then reviewed it manually.
 
 **Zayd Pathan:**
 *[Zayd: how you used GenAI since D4, what you kept or changed, and how you checked it]*
