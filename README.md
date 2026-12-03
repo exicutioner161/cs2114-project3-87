@@ -26,7 +26,7 @@ java -jar lib/junit-platform-console-standalone-1.10.2.jar execute -cp bin --sca
 java -cp bin main.OfficeHoursApp
 ```
 
-In Eclipse, select Java 17, add `src` and `tests` as source folders, and add the included JUnit jar to the build path. Run `main.OfficeHoursApp` as a Java Application. Run the `tests` folder as JUnit Test. Clean the project after pulling menu changes. In VS Code, open the repository with the Java extensions installed.
+In Eclipse, select Java 17, add `src` and `tests` as source folders, and add the included JUnit jar to the build path. Run `main.OfficeHoursApp` as a Java Application. Run the `tests` folder as JUnit Test. Run **Project > Clean** after pulling. In VS Code, open the repository with the Java extensions installed.
 
 ## Menus
 
@@ -48,7 +48,9 @@ The instructor menu stays open until Back. Entering it again requires the PIN ag
 
 - **MVP:** FIFO waiting line, tickets, positions, cancellation, PIN-protected instructor actions, completion, and instructor line display.
 - **D4 change:** `requeueCurrent()` sends the current student to the back, keeps the same request and ticket, sets its status to WAITING, and clears the current slot.
-- **Stretch:** `getEstimatedWaitTime(ticket)` sums default help minutes for waiting students ahead. The controller displays it after joining and checking position.
+- **Stretch goals:**
+  - **Estimated wait time (implemented and working):** `getEstimatedWaitTime(ticket)` sums the default help minutes for waiting students ahead. The controller displays it after joining and after checking position.
+  - **Leaving the line:** moved from stretch goal into the MVP in D3.
 
 The estimate excludes cancelled requests, the student's own help time, and the current student's remaining time. We do not track elapsed service time. Zero means nobody is waiting ahead, not a promise of immediate service. A ticket that is cancelled, current, served or unknown has no waiting estimate.
 
@@ -63,7 +65,7 @@ flowchart LR
     R --> T[StudentStatus]
 ```
 
-`ConsoleView` imports no model classes. `OfficeHoursSession` reads no keyboard input and prints nothing. `LinkedQueue` stores nodes in FIFO order and is actually used by the session. The controller combines model results with display text. `OfficeHoursApp` creates the session and starts the controller.
+`ConsoleView` imports no model classes. `OfficeHoursSession` reads no keyboard input and prints nothing. `LinkedQueue` stores nodes in FIFO order and is used by the session. The controller combines model results with display text. `OfficeHoursApp` creates the session and starts the controller.
 
 ## Changes from the earlier plan
 
@@ -71,71 +73,74 @@ The archived D4 README in `docs/D4-notes.md` records the earlier plan and divisi
 
 | Change | Reason |
 | --- | --- |
-| Finish separate Student and Instructor menus | Match the team's planned role flows and keep student screens focused. |
-| Add wait estimates in the model | Reuse HelpType minutes and keep the arithmetic independent of console output. |
-| Return the request from requeueCurrent | Let the controller identify the student without searching the queue again. |
-| Keep the instructor submenu open | Avoid entering the PIN between Call next and Requeue. |
+| Cancel moved from stretch goal to MVP | A line you can't leave isn't realistic. |
+| Return the request from `requeueCurrent()` | Let the controller show who moved without searching the queue again. |
+| Keep the instructor submenu open until Back | Avoid entering the PIN between Call next and Requeue. |
 | Read the PIN at startup | Remove the earlier hard-coded PIN. |
 | Do not print the whole line after a student joins | Avoid displaying other students' names in the student flow. |
-| Update controller and app test input scripts | The new role menu changes the numbers and Back paths. |
+| Wait time uses fixed default minutes per help type | Predictable and easy to test; learning from past sessions was out of scope. |
+| Error messages name the valid range | "Invalid input" alone didn't tell the user how to recover. |
+| Update controller and app test input scripts | The new role menu changed the menu numbers and Back paths. |
 
-Cancellation remains lazy: the model marks the request CANCELLED, filters it from positions and estimates, and removes it when it reaches the front. We keep the code as simple loops and if/else decisions. No database, GUI or background timing system is in scope.
+Cancellation remains lazy: the model marks the request CANCELLED, filters it from positions and estimates, and removes it when it reaches the front. No database, GUI or background timing system is in scope.
 
 ## Test results
 
-The D5 local build passes **155 JUnit tests**. Tests use real session and view objects with scripted input, and check both output and state. They do not translate old menu choices at runtime.
+The final build passes **163 JUnit tests**. Model tests create the classes directly, with no view. Controller and app tests use real session and view objects with scripted input, and check both output and state.
 
 | Test file | Tests | Main checks |
 | --- | ---: | --- |
 | LinkedQueueTest | 24 | FIFO, empty operations, clear, reuse, invalid enqueue |
-| OfficeHoursSessionTest | 26 | State transitions, requeue, wait sums, cancellation, invalid tickets |
+| OfficeHoursSessionTest | 33 | State transitions, requeue, wait estimates, cancellation, invalid tickets |
 | StudentRequestTest | 10 | Constructor, getters, status changes, invalid arguments |
 | HelpTypeTest | 4 | Labels and default minutes |
 | StudentStatusTest | 3 | Status values |
-| OfficeHoursControllerTest | 65 | Both roles, Back, bad input, EOF, requeue, wait display |
+| OfficeHoursControllerTest | 66 | Both roles, Back, bad input and valid ranges, EOF, requeue, wait display |
 | OfficeHoursAppTest | 11 | Startup PIN, role menu, authentication |
-| ConsoleViewTest | 9 | Input and output independently of model |
+| ConsoleViewTest | 9 | Input and output independently of the model |
 | ConsoleViewDemoTest | 3 | View-only demonstration |
 
-The D5 tests include the ten previously reviewed requeue controller tests from local commit `8b91932`. Additional tests cover wait estimates and the one-student requeue case. A regression test checks that instructor input `-1` reports an error instead of acting like end of input.
+The change feature's model method, `requeueCurrent()`, has its own tests, including the one-student case and the case where no one is being helped. A regression test checks that instructor input `-1` reports an error instead of acting like end of input.
 
 ## Final attribution
 
-Historical contributions below come from the prior README and repository history. D5 changes in this branch were drafted by Codex at Zhaojin Gao's request and have been reviewed by him before upload. Brian's planned menu task and Zayd's planned wait-time task were not yet on main when this integration began. Coordinate with their latest work before merging, and update credit to reflect what the team actually keeps.
+One row per class and test file, covering the whole project. **D5** marks work done for this deliverable.
 
 | Class or test file | Who worked on it and how |
 | --- | --- |
-| src/projectutils/LinkedQueue.java | Rahul Rajendran implemented the queue with Claude assistance and removed unused peek in D4. |
+| src/projectutils/LinkedQueue.java | Rahul Rajendran implemented the queue (Claude-assisted) and removed the unused `peek()` in D4. |
 | src/projectutils/EmptyQueueException.java | Rahul Rajendran implemented the queue exception. |
-| src/student/StudentRequest.java | Zayd Pathan implemented request data with ChatGPT assistance. |
-| src/student/HelpType.java | Zayd Pathan implemented help categories and minutes with ChatGPT assistance. |
-| src/student/StudentStatus.java | Zayd Pathan implemented request statuses with ChatGPT assistance. |
-| src/main/OfficeHoursSession.java | Brian Tran implemented and reviewed the model and D4 requeue with AI assistance. Rahul removed the hard-coded PIN. D5: Gao requested a Codex draft of wait estimation for integration. |
-| src/main/OfficeHoursController.java | Brian Tran implemented menus and D4 requeue/validation with AI assistance. Rahul clarified valid-choice messages. D5: Gao requested Codex role-menu integration, wait display and the negative-choice fix. |
-| src/main/OfficeHoursApp.java | Brian Tran implemented startup. Rahul added the startup PIN prompt with Claude assistance. |
-| src/main/ConsoleView.java | Gao requested a Codex draft and previously reviewed and understood it. |
-| src/main/ConsoleViewDemo.java | Gao requested and reviewed the view-only Codex demo. |
-| tests/projectutilstest/LinkedQueueTest.java | Rahul wrote queue tests and expanded them with Claude assistance. Brian converted tests to JUnit 5. |
-| tests/maintest/OfficeHoursSessionTest.java | Rahul fixed enum names. Brian expanded model tests including requeue with Copilot assistance. D5: Gao requested six Codex tests for estimates and single-student requeue. |
-| tests/maintest/OfficeHoursControllerTest.java | Brian wrote original tests with AI assistance. Gao requested and reviewed D4 additions. D5: Gao requested restoration of ten local D4 tests, migration to new role inputs, and nine new controller tests with Codex. |
-| tests/maintest/OfficeHoursAppTest.java | Rahul wrote startup tests with Claude assistance. Brian added tests with Copilot assistance. D5: Gao requested Codex updates to role-menu input and assertions. |
-| tests/maintest/ConsoleViewTest.java | Gao requested the Codex tests and ran them after the earlier merge. |
-| tests/maintest/ConsoleViewDemoTest.java | Gao requested the Codex tests and ran them after the earlier merge. |
-| tests/studenttest/StudentRequestTest.java | Zayd drafted tests with AI assistance and checked them by running them. |
-| tests/studenttest/HelpTypeTest.java | Zayd contributed enum tests. Rahul fixed them to match the implemented enum in D4. |
-| tests/studenttest/StudentStatusTest.java | Zayd contributed enum tests. Rahul fixed them to match the implemented enum in D4. |
+| src/student/StudentRequest.java | Zayd Pathan implemented request data (ChatGPT-assisted). |
+| src/student/HelpType.java | Zayd Pathan implemented help categories and default minutes (ChatGPT-assisted). |
+| src/student/StudentStatus.java | Zayd Pathan implemented request statuses (ChatGPT-assisted). |
+| src/main/OfficeHoursSession.java | Brian Tran implemented the model and D4 `requeueCurrent()` (Copilot-assisted, reviewed). Rahul Rajendran removed the hard-coded PIN. **D5:** Zhaojin Gao requested a Codex draft of `getEstimatedWaitTime()` and reviewed it. |
+| src/main/OfficeHoursController.java | Brian Tran implemented the menus and D4 requeue and validation (Copilot-assisted, reviewed). **D5:** Zhaojin Gao requested Codex drafts of the role-menu integration, wait display and the negative-choice fix, and reviewed them. Brian Tran added the role choice menu, converted if-else chains to switches, and added comments and an input-validation change *[Brian: how GenAI was used]*. Rahul Rajendran restored the instructor-menu loop and made error messages name the valid range (Claude-assisted, reviewed). |
+| src/main/OfficeHoursApp.java | Brian Tran implemented startup. Rahul Rajendran added the startup PIN prompt (Claude-assisted). |
+| src/main/ConsoleView.java | Zhaojin Gao requested a Codex draft using the team's model/view design, then reviewed and understood it. |
+| src/main/ConsoleViewDemo.java | Zhaojin Gao requested the view-only Codex demo and reviewed it. |
+| tests/projectutilstest/LinkedQueueTest.java | Rahul Rajendran wrote the queue tests and expanded them in D4 (Claude-assisted). Brian Tran converted them to JUnit 5. |
+| tests/maintest/OfficeHoursSessionTest.java | Rahul Rajendran fixed enum names in D3. Brian Tran expanded the model tests, including requeue (Copilot-assisted). **D5:** Zhaojin Gao requested six Codex tests for wait estimates and single-student requeue. Zayd Pathan added seven wait-time tests *[Zayd: how GenAI was used]*. Rahul Rajendran resolved the merge conflict between the two sets and matched Zayd's tests to `getEstimatedWaitTime()` (Claude-assisted). |
+| tests/maintest/OfficeHoursControllerTest.java | Brian Tran wrote the original tests (AI-assisted). Zhaojin Gao requested and reviewed the D4 Codex additions. **D5:** Rahul Rajendran added three valid-range message tests (Claude-assisted). Zhaojin Gao requested Codex to restore ten D4 tests, migrate inputs to the role menu, and add nine controller tests, and reviewed them. Brian Tran added role-menu tests *[Brian: how GenAI was used]*. |
+| tests/maintest/OfficeHoursAppTest.java | Rahul Rajendran wrote the startup PIN tests (Claude-assisted). Brian Tran added two tests (Copilot-assisted). **D5:** Zhaojin Gao requested Codex updates for the role-menu input. Brian Tran updated the tests for the role choice menu *[Brian: how GenAI was used]*. |
+| tests/maintest/ConsoleViewTest.java | Zhaojin Gao requested the Codex tests and ran them after the merge. |
+| tests/maintest/ConsoleViewDemoTest.java | Zhaojin Gao requested the Codex tests and ran them after the merge. |
+| tests/studenttest/StudentRequestTest.java | Zayd Pathan drafted the tests (AI-assisted) and checked them by running them. |
+| tests/studenttest/HelpTypeTest.java | Zayd Pathan wrote the enum tests. Rahul Rajendran fixed them to match the implemented enum in D4. |
+| tests/studenttest/StudentStatusTest.java | Zayd Pathan wrote the enum tests. Rahul Rajendran fixed them to match the implemented enum in D4. |
 
 ## GenAI since D4
 
-At Gao's request, Codex inspected main and the team's D5 task list, restored the ten local D4 controller tests, drafted the role-menu and wait-time integration, updated existing test scripts, added tests, and prepared documentation, a reflection draft and presentation materials. It used simple Java loops and if/else statements for the new logic. It also found and corrected the `-1` instructor-input issue. The automated suite ran locally. Gao confirmed that he completed his review of all D5 changes, the reflection and presentation materials. A team rehearsal is still required. The slide evidence uses only relevant prompt excerpts, not unrelated private chat content.
+**Rahul Rajendran:**
+I used Claude to check the repo against the D5 rubric, which found some errors that had been pushed once the team started to work on D5,
+such as the instructor menu broken loop, and it's tests. I then had Claude idenitfy the issue which I fixed by hand. Claude also guided me
+on how to make the error messages more specific. I then had Claude draft a finalized readme with placeholders for the team to fill out. As 
+well as solve merge conflicts.
 
-Gao reports that in Project 1 he used AI to ask about methods, and in Project 2 to learn linked-chain structure, syntax and use. In Project 3, he used it for implementation and test assistance, with his own review of both the earlier additions and the D5 changes. Each teammate should add their own account of AI use since D4 if they made further changes.
+**Brian Tran:**
+*[Brian: how you used GenAI since D4, what you kept or changed, and how you checked it]*
 
-## Submission and rehearsal
+**Zayd Pathan:**
+*[Zayd: how you used GenAI since D4, what you kept or changed, and how you checked it]*
 
-- `presentation/`: final deck, demo inputs and speaking plan. Title slide contains the public repository link.
-- `writeups/zhaojin-gao.md`: Gao's completed and reviewed reflection.
-- Each other member must supply their own reflection. The existing Rahul file was empty when this branch was prepared.
-- Gao has completed his review. Compare and integrate teammates' latest work before merging this branch into main.
-- Upload the deck to Canvas. Keep source, tests, README and individual writeups in the repository.
-- All four members must speak. The Canvas text says 10 minutes, while the rubric also mentions a 3-minute slot. The speaking plan includes a 10-minute version and a 3-minute fallback. Confirm the slot with the instructor.
+**Zhaojin Gao:**
+At Gao's request, Codex inspected main and the team's D5 task list, restored ten D4 controller tests, drafted the role-menu and wait-time integration, updated existing test scripts, added tests, and prepared documentation and a reflection draft. It used simple Java loops and if/else statements for the new logic. It also found and corrected the `-1` instructor-input issue. Gao ran the automated suite and reviewed all of these changes and his reflection. In Project 1 he used AI to ask about methods, and in Project 2 to learn linked-chain structure, syntax and use. In Project 3 he used it for implementation and test help, reviewing every addition himself.
